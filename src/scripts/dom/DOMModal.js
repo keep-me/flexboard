@@ -16,13 +16,27 @@ const DOMModal = (function () {
 
     let tempAttachments = [];
 
+    const getDocumentIconColor = function (documentType) {
+        const colorMap = {
+            'PDF': '#e53935',
+            'Word': '#2b579a',
+            'Excel': '#217346',
+            'PowerPoint': '#d24726',
+            'Text': '#666666',
+            'CSV': '#217346',
+            'RTF': '#666666',
+            'Document': '#666666'
+        };
+        return colorMap[documentType] || colorMap['Document'];
+    };
+
     const RenderAttachmentsPreview = function (container, attachments, isEditable = false) {
         container.innerHTML = '';
 
         if (!attachments || attachments.length === 0) {
             const emptyMsg = document.createElement('p');
             emptyMsg.classList.add('no-attachments');
-            emptyMsg.textContent = isEditable ? 'Drag & drop images here or click to select' : 'No attachments';
+            emptyMsg.textContent = isEditable ? 'Drag & drop images or documents here or click to select' : 'No attachments';
             container.appendChild(emptyMsg);
             return;
         }
@@ -43,6 +57,19 @@ const DOMModal = (function () {
 
                 imgContainer.appendChild(img);
                 item.appendChild(imgContainer);
+            } else if (attachment.type === 'document') {
+                const docContainer = document.createElement('div');
+                docContainer.classList.add('attachment-document-container');
+                
+                const color = getDocumentIconColor(attachment.documentType);
+                docContainer.style.backgroundColor = color;
+
+                const docIcon = document.createElement('div');
+                docIcon.classList.add('attachment-document-icon');
+                docIcon.textContent = attachment.documentType || 'DOC';
+
+                docContainer.appendChild(docIcon);
+                item.appendChild(docContainer);
             }
 
             const info = document.createElement('div');
@@ -53,13 +80,30 @@ const DOMModal = (function () {
             name.textContent = attachment.name;
             name.title = attachment.name;
 
+            const meta = document.createElement('div');
+            meta.classList.add('attachment-meta');
+
+            const typeLabel = document.createElement('span');
+            typeLabel.classList.add('attachment-type');
+            if (attachment.type === 'image') {
+                typeLabel.textContent = 'Image';
+                if (attachment.compressionRatio) {
+                    typeLabel.textContent += ` (${attachment.compressionRatio}% compressed)`;
+                }
+            } else if (attachment.type === 'document') {
+                typeLabel.textContent = attachment.documentType || 'Document';
+            }
+
             const size = document.createElement('span');
             size.classList.add('attachment-size');
             const sizeKB = Math.round((attachment.compressedSize || attachment.originalSize || 0) / 1024);
             size.textContent = sizeKB > 0 ? `${sizeKB} KB` : 'Processing...';
 
+            meta.appendChild(typeLabel);
+            meta.appendChild(size);
+
             info.appendChild(name);
-            info.appendChild(size);
+            info.appendChild(meta);
             item.appendChild(info);
 
             if (isEditable) {
@@ -128,10 +172,8 @@ const DOMModal = (function () {
     };
 
     const HandleFileUpload = async function (files) {
-        const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
-
-        if (imageFiles.length === 0) {
-            ShowToast('Please select image files', 'error');
+        if (files.length === 0) {
+            ShowToast('Please select files to upload', 'error');
             return;
         }
 
@@ -140,7 +182,7 @@ const DOMModal = (function () {
             uploadArea.classList.add('processing');
         }
 
-        const { results, errors } = await ImageCompressor.processMultipleImages(imageFiles);
+        const { results, errors } = await ImageCompressor.processMultipleFiles(files);
 
         results.forEach(attachment => {
             tempAttachments.push(attachment);

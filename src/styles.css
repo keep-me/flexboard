@@ -1401,3 +1401,60 @@ body {
     max-height: 85vh;
     overflow-y: auto;
 }
+
+
+.attachment-document-container {
+    width: 50px;
+    height: 50px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.attachment-document-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 12px 12px 0;
+    border-color: transparent rgba(0,0,0,0.2) transparent transparent;
+}
+
+.attachment-document-icon {
+    font-size: 10px;
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.attachment-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.attachment-type {
+    font-size: 11px;
+    color: #666;
+    background-color: #f0f0f0;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+.attachment-item.document {
+    cursor: default;
+}
+
+.attachment-item.document:hover {
+    background-color: white;
+    border-color: #eee;
+}
